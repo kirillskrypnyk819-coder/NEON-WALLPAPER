@@ -183,7 +183,7 @@ class MainWindow(QMainWindow):
         self.pause_button.clicked.connect(self._toggle_pause)
         self.stop_button.clicked.connect(self._stop_wallpaper)
         bottom.addWidget(self.play_button)
-        bottom.addWidget(self.pause_btn := self.pause_button)
+        bottom.addWidget(self.pause_button)
         bottom.addWidget(self.stop_button)
         layout.addLayout(bottom)
 
