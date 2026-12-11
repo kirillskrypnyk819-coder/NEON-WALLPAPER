@@ -165,7 +165,7 @@ public partial class MainWindow : System.Windows.Window
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
         if (_media.Count == 0) return;
-        if (MessageBox.Show(this, "Удалить все элементы из медиатеки?", "Очистить список",
+        if (System.Windows.MessageBox.Show(this, "Удалить все элементы из медиатеки?", "Очистить список",
                 System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes) return;
         _media.Clear();
         UpdateCount();
@@ -176,10 +176,10 @@ public partial class MainWindow : System.Windows.Window
     {
         if (_media.Count == 0)
         {
-            MessageBox.Show(this, "Сначала добавь фото или видео в медиатеку.", "Медиатека пуста");
+            System.Windows.MessageBox.Show(this, "Сначала добавь фото или видео в медиатеку.", "Медиатека пуста");
             return;
         }
-        MessageBox.Show(this,
+        System.Windows.MessageBox.Show(this,
             "Список медиа готов. Следующий этап — подключение видеодвижка и размещение окна обоев за значками рабочего стола Windows.",
             "Основа медиатеки готова");
     }
@@ -218,7 +218,7 @@ public partial class MainWindow : System.Windows.Window
         catch (Exception ex)
         {
             StatusText.Text = "●  ОШИБКА СОХРАНЕНИЯ";
-            MessageBox.Show(this, ex.Message, "Не удалось сохранить настройки");
+            System.Windows.MessageBox.Show(this, ex.Message, "Не удалось сохранить настройки");
         }
     }
 
