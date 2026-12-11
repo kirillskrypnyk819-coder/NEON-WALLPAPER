@@ -1,4 +1,3 @@
-using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
@@ -7,6 +6,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace NeonWallpaper;
 
@@ -16,12 +16,21 @@ public partial class MainWindow : System.Windows.Window
     private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
     private const int DWMWCP_ROUND = 2;
-    private const int DWMSBT_MAINWINDOW = 2; // Mica
-    private const int DWMSBT_TRANSIENTWINDOW = 3; // Acrylic
+    private const int DWMSBT_NONE = 1;
+    private const int DWMSBT_MAINWINDOW = 2;       // Mica: opaque, wallpaper-tinted material.
+    private const int DWMSBT_TRANSIENTWINDOW = 3;   // Desktop Acrylic: translucent glass material.
+
     private readonly ObservableCollection<MediaEntry> _media = new();
     private readonly string _settingsPath = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "NEON-WALLPAPER", "settings.json");
+    private readonly DispatcherTimer _slideTimer = new();
+    private readonly Random _random = new();
+
+    private WallpaperWindow? _wallpaperWindow;
+    private List<MediaEntry> _playlist = new();
+    private int _playlistIndex;
+    private bool _isPaused;
     private bool _loadingSettings;
 
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -33,6 +42,9 @@ public partial class MainWindow : System.Windows.Window
     {
         InitializeComponent();
         MediaList.ItemsSource = _media;
+
+        _slideTimer.Tick += (_, _) => AdvancePlaylist();
+
         LoadSettings();
         UpdateCount();
     }
@@ -43,44 +55,81 @@ public partial class MainWindow : System.Windows.Window
         ApplyOpacity();
     }
 
-    private void Window_Closing(object? sender, CancelEventArgs e) => SaveSettings();
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        SaveSettings();
+        _slideTimer.Stop();
+
+        if (_wallpaperWindow is not null)
+        {
+            _wallpaperWindow.StopWallpaper();
+            _wallpaperWindow.Dispose();
+            _wallpaperWindow.Close();
+            _wallpaperWindow = null;
+        }
+    }
 
     private void ApplyBackdrop()
     {
         try
         {
             var handle = new WindowInteropHelper(this).Handle;
-            if (handle == IntPtr.Zero) return;
+            if (handle == IntPtr.Zero)
+                return;
+
             int dark = 1;
             int corners = DWMWCP_ROUND;
             int backdrop = BackdropCombo.SelectedIndex switch
             {
-                1 => DWMSBT_TRANSIENTWINDOW,
-                2 => 1, // Disable system backdrop
-                _ => DWMSBT_MAINWINDOW
+                1 => DWMSBT_MAINWINDOW,
+                2 => DWMSBT_NONE,
+                _ => DWMSBT_TRANSIENTWINDOW
             };
-            DwmSetWindowAttribute(handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
-            DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref corners, sizeof(int));
-            DwmSetWindowAttribute(handle, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int));
+
+            _ = DwmSetWindowAttribute(handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
+            _ = DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref corners, sizeof(int));
+
+            int result = DwmSetWindowAttribute(handle, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int));
+            if (result < 0)
+            {
+                StatusText.Text = "●  СИСТЕМНОЕ СТЕКЛО НЕДОСТУПНО";
+                return;
+            }
+
+            StatusText.Text = BackdropCombo.SelectedIndex switch
+            {
+                1 => "●  MICA АКТИВЕН",
+                2 => "●  СИСТЕМНЫЙ МАТЕРИАЛ ВЫКЛЮЧЕН",
+                _ => "●  ACRYLIC АКТИВЕН"
+            };
         }
-        catch (DllNotFoundException) { }
-        catch (EntryPointNotFoundException) { }
+        catch (DllNotFoundException)
+        {
+            StatusText.Text = "●  DWM НЕ НАЙДЕН";
+        }
+        catch (EntryPointNotFoundException)
+        {
+            StatusText.Text = "●  ЭФФЕКТ НЕ ПОДДЕРЖИВАЕТСЯ WINDOWS";
+        }
     }
 
     private void ApplyOpacity()
     {
-        Opacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.0, 1.0);
+        // This slider controls the whole app-window opacity, not the Acrylic material.
+        Opacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.85, 1.0);
         OpacityValue.Text = $"{OpacitySlider.Value:0}%";
     }
 
     private void Appearance_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (!_loadingSettings && IsLoaded) ApplyBackdrop();
+        if (!_loadingSettings && IsLoaded)
+            ApplyBackdrop();
     }
 
     private void Opacity_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (OpacityValue is not null) ApplyOpacity();
+        if (OpacityValue is not null)
+            ApplyOpacity();
     }
 
     private void LibraryNav_Click(object sender, RoutedEventArgs e)
@@ -110,7 +159,8 @@ public partial class MainWindow : System.Windows.Window
             Multiselect = true,
             Filter = "Медиафайлы|*.png;*.jpg;*.jpeg;*.bmp;*.webp;*.gif;*.mp4;*.mkv;*.mov;*.webm;*.avi;*.wmv;*.m4v|Все файлы|*.*"
         };
-        if (dialog.ShowDialog(this) == true) AddPaths(dialog.FileNames);
+        if (dialog.ShowDialog(this) == true)
+            AddPaths(dialog.FileNames);
     }
 
     private void AddFolder_Click(object sender, RoutedEventArgs e)
@@ -122,8 +172,14 @@ public partial class MainWindow : System.Windows.Window
         };
         if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
         {
-            try { AddPaths(Directory.EnumerateFiles(dialog.SelectedPath, "*", SearchOption.AllDirectories)); }
-            catch (Exception ex) { System.Windows.MessageBox.Show(this, ex.Message, "Не удалось прочитать папку"); }
+            try
+            {
+                AddPaths(Directory.EnumerateFiles(dialog.SelectedPath, "*", SearchOption.AllDirectories));
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show(this, ex.Message, "Не удалось прочитать папку");
+            }
         }
     }
 
@@ -131,14 +187,18 @@ public partial class MainWindow : System.Windows.Window
     {
         var existing = new HashSet<string>(_media.Select(x => x.Path), StringComparer.OrdinalIgnoreCase);
         int added = 0;
+
         foreach (var raw in paths)
         {
             try
             {
                 var full = System.IO.Path.GetFullPath(raw);
                 var ext = System.IO.Path.GetExtension(full);
-                if (!File.Exists(full) || (!ImageExtensions.Contains(ext) && !VideoExtensions.Contains(ext)) || !existing.Add(full))
+                if (!File.Exists(full) ||
+                    (!ImageExtensions.Contains(ext) && !VideoExtensions.Contains(ext)) ||
+                    !existing.Add(full))
                     continue;
+
                 _media.Add(new MediaEntry
                 {
                     Name = System.IO.Path.GetFileName(full),
@@ -147,8 +207,12 @@ public partial class MainWindow : System.Windows.Window
                 });
                 added++;
             }
-            catch (Exception) { /* Skip invalid or inaccessible paths. */ }
+            catch (Exception)
+            {
+                // Skip invalid or inaccessible paths.
+            }
         }
+
         UpdateCount();
         StatusText.Text = $"●  ДОБАВЛЕНО: {added}";
         SaveSettings();
@@ -158,15 +222,21 @@ public partial class MainWindow : System.Windows.Window
     {
         foreach (var item in MediaList.SelectedItems.Cast<MediaEntry>().ToArray())
             _media.Remove(item);
+
         UpdateCount();
         SaveSettings();
     }
 
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
-        if (_media.Count == 0) return;
+        if (_media.Count == 0)
+            return;
+
         if (System.Windows.MessageBox.Show(this, "Удалить все элементы из медиатеки?", "Очистить список",
-                System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes) return;
+                System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) !=
+            System.Windows.MessageBoxResult.Yes)
+            return;
+
         _media.Clear();
         UpdateCount();
         SaveSettings();
@@ -174,21 +244,147 @@ public partial class MainWindow : System.Windows.Window
 
     private void Apply_Click(object sender, RoutedEventArgs e)
     {
-        if (_media.Count == 0)
+        _playlist = BuildPlaylist();
+        if (_playlist.Count == 0)
         {
-            System.Windows.MessageBox.Show(this, "Сначала добавь фото или видео в медиатеку.", "Медиатека пуста");
+            System.Windows.MessageBox.Show(this,
+                "В медиатеке нет файлов, подходящих под выбранный режим воспроизведения.",
+                "Нет подходящих обоев");
             return;
         }
-        System.Windows.MessageBox.Show(this,
-            "Список медиа готов. Следующий этап — подключение видеодвижка и размещение окна обоев за значками рабочего стола Windows.",
-            "Основа медиатеки готова");
+
+        try
+        {
+            _wallpaperWindow ??= CreateWallpaperWindow();
+            _playlistIndex = 0;
+            _isPaused = false;
+            PauseButton.Content = "Ⅱ  Пауза";
+
+            _wallpaperWindow.ShowOnDesktop();
+            PlayCurrent();
+        }
+        catch (Exception ex)
+        {
+            _slideTimer.Stop();
+            _wallpaperWindow?.StopWallpaper();
+            StatusText.Text = "●  НЕ УДАЛОСЬ ЗАПУСТИТЬ ОБОИ";
+            System.Windows.MessageBox.Show(this,
+                $"Не удалось запустить живые обои.\n\n{ex.Message}",
+                "Ошибка запуска обоев");
+        }
     }
 
-    private void Pause_Click(object sender, RoutedEventArgs e) =>
-        StatusText.Text = "●  ПЛЕЕР ЕЩЁ НЕ ПОДКЛЮЧЁН";
+    private WallpaperWindow CreateWallpaperWindow()
+    {
+        var window = new WallpaperWindow();
+        window.MediaEnded += (_, _) =>
+        {
+            if (!_isPaused)
+                AdvancePlaylist();
+        };
+        return window;
+    }
 
-    private void Stop_Click(object sender, RoutedEventArgs e) =>
+    private List<MediaEntry> BuildPlaylist()
+    {
+        IEnumerable<MediaEntry> query = _media;
+
+        if (ModeCombo.SelectedIndex == 1)
+            query = query.Where(x => x.Kind == "ФОТО");
+        else if (ModeCombo.SelectedIndex == 2)
+            query = query.Where(x => x.Kind == "ВИДЕО");
+
+        var result = query.ToList();
+
+        if (ShuffleCheck.IsChecked == true)
+        {
+            for (int i = result.Count - 1; i > 0; i--)
+            {
+                int j = _random.Next(i + 1);
+                (result[i], result[j]) = (result[j], result[i]);
+            }
+        }
+
+        return result;
+    }
+
+    private void PlayCurrent()
+    {
+        if (_wallpaperWindow is null || _playlist.Count == 0)
+            return;
+
+        var item = _playlist[_playlistIndex];
+        _wallpaperWindow.Play(item, MuteCheck.IsChecked == true);
+
+        if (item.Kind == "ФОТО")
+        {
+            int seconds = int.TryParse(IntervalBox.Text, out int value)
+                ? Math.Clamp(value, 5, 3600)
+                : 30;
+            _slideTimer.Interval = TimeSpan.FromSeconds(seconds);
+            if (!_isPaused)
+                _slideTimer.Start();
+        }
+        else
+        {
+            // Videos advance when LibVLC raises EndReached, not on the photo timer.
+            _slideTimer.Stop();
+        }
+
+        StatusText.Text = $"●  ОБОИ: {item.Name}";
+    }
+
+    private void AdvancePlaylist()
+    {
+        if (_isPaused || _playlist.Count == 0 || _wallpaperWindow is null)
+            return;
+
+        _slideTimer.Stop();
+        _playlistIndex = (_playlistIndex + 1) % _playlist.Count;
+
+        try
+        {
+            PlayCurrent();
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "●  ОШИБКА ВОСПРОИЗВЕДЕНИЯ";
+            System.Windows.MessageBox.Show(this, ex.Message, "Не удалось воспроизвести медиафайл");
+            Stop_Click(this, new RoutedEventArgs());
+        }
+    }
+
+    private void Pause_Click(object sender, RoutedEventArgs e)
+    {
+        if (_wallpaperWindow is null || !_wallpaperWindow.IsVisible || _playlist.Count == 0)
+            return;
+
+        _isPaused = !_isPaused;
+        _wallpaperWindow.SetPaused(_isPaused);
+
+        if (_isPaused)
+        {
+            _slideTimer.Stop();
+            PauseButton.Content = "▶  Продолжить";
+            StatusText.Text = "●  ПАУЗА";
+        }
+        else
+        {
+            PauseButton.Content = "Ⅱ  Пауза";
+            if (_playlist[_playlistIndex].Kind == "ФОТО")
+                _slideTimer.Start();
+            StatusText.Text = $"●  ОБОИ: {_playlist[_playlistIndex].Name}";
+        }
+    }
+
+    private void Stop_Click(object sender, RoutedEventArgs e)
+    {
+        _slideTimer.Stop();
+        _wallpaperWindow?.StopWallpaper();
+        _isPaused = false;
+        PauseButton.Content = "Ⅱ  Пауза";
         StatusText.Text = "●  ОСТАНОВЛЕНО";
+    }
 
     private void SaveSettings_Click(object sender, RoutedEventArgs e)
     {
@@ -213,7 +409,9 @@ public partial class MainWindow : System.Windows.Window
                 Shuffle = ShuffleCheck.IsChecked == true,
                 Mute = MuteCheck.IsChecked == true
             };
-            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
+
+            File.WriteAllText(_settingsPath,
+                JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch (Exception ex)
         {
@@ -233,9 +431,13 @@ public partial class MainWindow : System.Windows.Window
                 if (data is not null)
                 {
                     foreach (var item in data.Media ?? new())
-                        if (File.Exists(item.Path)) _media.Add(item);
+                    {
+                        if (File.Exists(item.Path))
+                            _media.Add(item);
+                    }
+
                     BackdropCombo.SelectedIndex = Math.Clamp(data.Backdrop, 0, 2);
-                    OpacitySlider.Value = Math.Clamp(data.Opacity, 0, 100);
+                    OpacitySlider.Value = Math.Clamp(data.Opacity, 85, 100);
                     ModeCombo.SelectedIndex = Math.Clamp(data.Mode, 0, 2);
                     IntervalBox.Text = Math.Clamp(data.Interval, 5, 3600).ToString();
                     ShuffleCheck.IsChecked = data.Shuffle;
@@ -247,7 +449,10 @@ public partial class MainWindow : System.Windows.Window
         {
             StatusText.Text = "●  НАСТРОЙКИ СБРОШЕНЫ";
         }
-        finally { _loadingSettings = false; }
+        finally
+        {
+            _loadingSettings = false;
+        }
     }
 
     [DllImport("dwmapi.dll", PreserveSig = true)]
@@ -265,7 +470,7 @@ public sealed class AppSettings
 {
     public List<MediaEntry> Media { get; set; } = new();
     public int Backdrop { get; set; }
-    public double Opacity { get; set; } = 96;
+    public double Opacity { get; set; } = 100;
     public int Mode { get; set; }
     public int Interval { get; set; } = 30;
     public bool Shuffle { get; set; }
