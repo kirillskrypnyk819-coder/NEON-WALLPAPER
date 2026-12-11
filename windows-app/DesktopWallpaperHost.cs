@@ -76,7 +76,7 @@ internal static class DesktopWallpaperHost
     private static IntPtr FindWallpaperWorker(out IntPtr shellView)
     {
         IntPtr worker = IntPtr.Zero;
-        shellView = IntPtr.Zero;
+        IntPtr foundShellView = IntPtr.Zero;
 
         EnumWindowsProc callback = (topLevel, _) =>
         {
@@ -84,13 +84,14 @@ internal static class DesktopWallpaperHost
             if (view == IntPtr.Zero)
                 return true;
 
-            shellView = view;
+            foundShellView = view;
             worker = FindWindowEx(IntPtr.Zero, topLevel, "WorkerW", null);
             return false;
         };
 
         _ = EnumWindows(callback, IntPtr.Zero);
         GC.KeepAlive(callback);
+        shellView = foundShellView;
         return worker;
     }
 
