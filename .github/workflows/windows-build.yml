@@ -1,0 +1,41 @@
+name: Windows desktop build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "windows-app/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore
+        run: dotnet restore windows-app/NEON-WALLPAPER.csproj
+
+      - name: Build Release
+        run: dotnet build windows-app/NEON-WALLPAPER.csproj -c Release --no-restore
+
+      - name: Publish self-contained x64
+        run: dotnet publish windows-app/NEON-WALLPAPER.csproj -c Release -r win-x64 --self-contained true
+
+      - name: Upload Windows x64 build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEON-WALLPAPER-win-x64
+          path: windows-app/bin/Release/net8.0-windows/win-x64/publish/
+          if-no-files-found: error
+          retention-days: 14
