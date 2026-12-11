@@ -120,9 +120,9 @@
                                     <TextBlock Text="Более прозрачное" Foreground="#AAB2CC" FontSize="11"/>
                                     <TextBlock x:Name="OpacityValue" Text="96%" Foreground="#C7BEFF" FontWeight="Bold" DockPanel.Dock="Right"/>
                                 </DockPanel>
-                                <Slider x:Name="OpacitySlider" Minimum="35" Maximum="100" Value="96"
+                                <Slider x:Name="OpacitySlider" Minimum="0" Maximum="100" Value="96"
                                         TickFrequency="1" IsSnapToTickEnabled="False" ValueChanged="Opacity_Changed"/>
-                                <TextBlock Text="100% — полностью непрозрачное окно. Меньшее значение делает всё окно прозрачнее."
+                                <TextBlock Text="0% — окно полностью невидимо; 100% — полностью непрозрачно. Выбирай значение осторожно."
                                            Foreground="#AAB2CC" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
