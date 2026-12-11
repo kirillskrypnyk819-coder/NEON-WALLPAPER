@@ -36,7 +36,7 @@ dotnet publish -c Release -r win-x64 --self-contained true
 - **Mica** uses the Windows 11 desktop-aware matte material.
 - **Acrylic** requests the more glass-like transient system backdrop.
 - **Transparent background** disables the DWM system backdrop.
-- The opacity slider changes the opacity of the entire application window from 35% to 100%.
+- The opacity slider changes the opacity of the entire application window from 0% (fully invisible) to 100%. At 0%, the window cannot be seen until you switch back to it through the taskbar or Alt+Tab.
 
 Windows controls the actual appearance of system materials. Acrylic/Mica may fall back on unsupported Windows versions, power-saving modes, or remote desktop sessions.
 
