@@ -139,7 +139,16 @@
                                 <TextBlock Text="Интервал смены фотографий (секунды)" Foreground="#AAB2CC" Margin="0,14,0,5"/>
                                 <TextBox x:Name="IntervalBox" Text="30" Padding="8" Background="#99202538" Foreground="White" BorderBrush="#665C9B"/>
                                 <CheckBox x:Name="ShuffleCheck" Content="Случайный порядок" Foreground="#E8E9F8" Margin="0,14,0,0"/>
-                                <CheckBox x:Name="MuteCheck" Content="Отключить звук видео" Foreground="#E8E9F8" IsChecked="True" Margin="0,8,0,0"/>
+                                <CheckBox x:Name="MuteCheck" Content="Отключить звук видео" Foreground="#E8E9F8" IsChecked="True"
+                                          Checked="Mute_Changed" Unchecked="Mute_Changed" Margin="0,8,0,0"/>
+                                <TextBlock Text="Громкость видео" Foreground="#AAB2CC" Margin="0,14,0,5"/>
+                                <DockPanel>
+                                    <TextBlock Text="0%" Foreground="#AAB2CC" FontSize="11"/>
+                                    <TextBlock x:Name="VolumeValue" Text="50%" Foreground="#C7BEFF"
+                                               FontWeight="Bold" DockPanel.Dock="Right"/>
+                                </DockPanel>
+                                <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="50"
+                                        TickFrequency="5" ValueChanged="Volume_Changed"/>
                             </StackPanel>
                         </Border>
                         <Button Content="Сохранить настройки" Click="SaveSettings_Click" HorizontalAlignment="Left" Background="#776BEB"/>
