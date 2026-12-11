@@ -301,7 +301,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             return;
 
         var item = _playlist[_playlistIndex];
-        _wallpaperWindow.Play(item, MuteCheck.IsChecked == true);
+        _wallpaperWindow.Play(item, MuteCheck.IsChecked == true, (int)VolumeSlider.Value);
 
         if (item.Kind == "ФОТО")
         {
@@ -364,6 +364,21 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         }
     }
 
+    private void Mute_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loadingSettings)
+            _wallpaperWindow?.SetMuted(MuteCheck.IsChecked == true);
+    }
+
+    private void Volume_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (VolumeValue is not null)
+            VolumeValue.Text = $"{VolumeSlider.Value:0}%";
+
+        if (!_loadingSettings)
+            _wallpaperWindow?.SetVolume((int)VolumeSlider.Value);
+    }
+
     private void Stop_Click(object sender, RoutedEventArgs e)
     {
         _slideTimer.Stop();
@@ -394,7 +409,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                 Mode = ModeCombo.SelectedIndex,
                 Interval = int.TryParse(IntervalBox.Text, out int n) ? Math.Clamp(n, 5, 3600) : 30,
                 Shuffle = ShuffleCheck.IsChecked == true,
-                Mute = MuteCheck.IsChecked == true
+                Mute = MuteCheck.IsChecked == true,
+                Volume = (int)VolumeSlider.Value
             };
 
             File.WriteAllText(_settingsPath,
@@ -429,6 +445,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                     IntervalBox.Text = Math.Clamp(data.Interval, 5, 3600).ToString();
                     ShuffleCheck.IsChecked = data.Shuffle;
                     MuteCheck.IsChecked = data.Mute;
+                    VolumeSlider.Value = Math.Clamp(data.Volume, 0, 100);
                 }
             }
         }
@@ -460,4 +477,5 @@ public sealed class AppSettings
     public int Interval { get; set; } = 30;
     public bool Shuffle { get; set; }
     public bool Mute { get; set; } = true;
+    public int Volume { get; set; } = 50;
 }
