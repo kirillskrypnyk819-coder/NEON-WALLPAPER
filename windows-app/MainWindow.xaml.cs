@@ -31,7 +31,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     public MainWindow()
     {
         InitializeComponent();
-        Wpf.Ui.Appearance.ApplicationThemeManager.ApplySystemTheme();
+        Wpf.Ui.Appearance.ApplicationThemeManager.Apply(
+            Wpf.Ui.Controls.ApplicationTheme.Dark,
+            Wpf.Ui.Controls.WindowBackdropType.Acrylic,
+            updateAccent: true);
         MediaList.ItemsSource = _media;
 
         _slideTimer.Tick += (_, _) => AdvancePlaylist();
