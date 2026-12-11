@@ -32,7 +32,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         InitializeComponent();
         Wpf.Ui.Appearance.ApplicationThemeManager.Apply(
-            Wpf.Ui.Controls.ApplicationTheme.Dark,
+            Wpf.Ui.Appearance.ApplicationTheme.Dark,
             Wpf.Ui.Controls.WindowBackdropType.Acrylic,
             updateAccent: true);
         MediaList.ItemsSource = _media;
