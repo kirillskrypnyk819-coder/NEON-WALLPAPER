@@ -4,7 +4,7 @@
         Title="NEON-WALLPAPER" Width="1180" Height="760" MinWidth="940" MinHeight="620"
         WindowStartupLocation="CenterScreen" Background="Transparent"
         Loaded="Window_Loaded" Closing="Window_Closing">
-    <Grid>
+    <Grid Background="Transparent">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="226"/>
             <ColumnDefinition Width="*"/>
@@ -93,11 +93,11 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button Content="▶  Применить обои" Click="Apply_Click" Background="#776BEB" Margin="8,0,0,0"/>
-                            <Button Content="Ⅱ  Пауза" Click="Pause_Click" Margin="8,0,0,0"/>
+                            <Button x:Name="PauseButton" Content="Ⅱ  Пауза" Click="Pause_Click" Margin="8,0,0,0"/>
                             <Button Content="■  Стоп" Click="Stop_Click" Margin="8,0,0,0"/>
                         </StackPanel>
                     </DockPanel>
-                    <TextBlock Grid.Row="4" Text="Предпросмотр интерфейса: реальное размещение видео за значками рабочего стола подключается отдельно."
+                    <TextBlock Grid.Row="4" Text="Фото и видео воспроизводятся в отдельном слое рабочего стола — под значками Windows."
                                Foreground="#AAB2CC" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,0"/>
                 </Grid>
 
@@ -111,18 +111,18 @@
                                 <TextBlock Text="Эффекты прозрачности" FontSize="17" FontWeight="SemiBold"/>
                                 <TextBlock Text="Материал фона окна Windows 11" Foreground="#AAB2CC" Margin="0,5,0,12"/>
                                 <ComboBox x:Name="BackdropCombo" SelectionChanged="Appearance_Changed" SelectedIndex="0">
-                                    <ComboBoxItem Content="Mica — матовое стекло Windows 11"/>
-                                    <ComboBoxItem Content="Acrylic — более выраженное стекло"/>
-                                    <ComboBoxItem Content="Обычный прозрачный фон"/>
+                                    <ComboBoxItem Content="Acrylic — прозрачное матовое стекло"/>
+                                    <ComboBoxItem Content="Mica — матовая поверхность Windows 11"/>
+                                    <ComboBoxItem Content="Без системного материала"/>
                                 </ComboBox>
                                 <TextBlock Text="Прозрачность окна" Margin="0,20,0,4" FontWeight="SemiBold"/>
                                 <DockPanel>
                                     <TextBlock Text="Более прозрачное" Foreground="#AAB2CC" FontSize="11"/>
                                     <TextBlock x:Name="OpacityValue" Text="96%" Foreground="#C7BEFF" FontWeight="Bold" DockPanel.Dock="Right"/>
                                 </DockPanel>
-                                <Slider x:Name="OpacitySlider" Minimum="0" Maximum="100" Value="96"
+                                <Slider x:Name="OpacitySlider" Minimum="85" Maximum="100" Value="100"
                                         TickFrequency="1" IsSnapToTickEnabled="False" ValueChanged="Opacity_Changed"/>
-                                <TextBlock Text="0% — окно полностью невидимо; 100% — полностью непрозрачно. Выбирай значение осторожно."
+                                <TextBlock Text="Этот ползунок меняет прозрачность всего окна. Для эффекта матового стекла выбери Acrylic выше."
                                            Foreground="#AAB2CC" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
