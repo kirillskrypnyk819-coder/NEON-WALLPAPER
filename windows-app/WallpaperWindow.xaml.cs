@@ -56,7 +56,7 @@ public partial class WallpaperWindow : System.Windows.Window, IDisposable
         }
     }
 
-    public void Play(MediaEntry entry, bool mute)
+    public void Play(MediaEntry entry, bool mute, int volume)
     {
         if (_disposed)
             throw new ObjectDisposedException(nameof(WallpaperWindow));
@@ -71,6 +71,7 @@ public partial class WallpaperWindow : System.Windows.Window, IDisposable
             VideoSurface.Visibility = Visibility.Visible;
 
             _player.Mute = mute;
+            _player.Volume = Math.Clamp(volume, 0, 100);
             _currentMedia?.Dispose();
             _currentMedia = new Media(_libVlc, new Uri(entry.Path));
             if (!_player.Play(_currentMedia))
@@ -103,6 +104,18 @@ public partial class WallpaperWindow : System.Windows.Window, IDisposable
     {
         if (!_disposed && VideoSurface.Visibility == Visibility.Visible)
             _player.SetPause(paused);
+    }
+
+    public void SetMuted(bool muted)
+    {
+        if (!_disposed)
+            _player.Mute = muted;
+    }
+
+    public void SetVolume(int volume)
+    {
+        if (!_disposed)
+            _player.Volume = Math.Clamp(volume, 0, 100);
     }
 
     public void StopWallpaper()
