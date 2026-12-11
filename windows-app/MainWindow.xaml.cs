@@ -10,7 +10,7 @@ using System.Windows.Interop;
 
 namespace NeonWallpaper;
 
-public partial class MainWindow : Window
+public partial class MainWindow : System.Windows.Window
 {
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
@@ -105,7 +105,7 @@ public partial class MainWindow : Window
 
     private void AddFiles_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog
+        var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Multiselect = true,
             Filter = "Медиафайлы|*.png;*.jpg;*.jpeg;*.bmp;*.webp;*.gif;*.mp4;*.mkv;*.mov;*.webm;*.avi;*.wmv;*.m4v|Все файлы|*.*"
@@ -123,7 +123,7 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
         {
             try { AddPaths(Directory.EnumerateFiles(dialog.SelectedPath, "*", SearchOption.AllDirectories)); }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Не удалось прочитать папку"); }
+            catch (Exception ex) { System.Windows.MessageBox.Show(this, ex.Message, "Не удалось прочитать папку"); }
         }
     }
 
@@ -166,7 +166,7 @@ public partial class MainWindow : Window
     {
         if (_media.Count == 0) return;
         if (MessageBox.Show(this, "Удалить все элементы из медиатеки?", "Очистить список",
-                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes) return;
         _media.Clear();
         UpdateCount();
         SaveSettings();
