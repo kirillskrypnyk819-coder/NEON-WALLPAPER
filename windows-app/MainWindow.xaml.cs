@@ -74,6 +74,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         try
         {
+            // Clear WPF's opaque window/composition fill so the DWM material is actually visible.
+            _ = Wpf.Ui.Controls.WindowBackdrop.RemoveBackground(this);
             WindowBackdropType = backdrop;
             bool applied = Wpf.Ui.Controls.WindowBackdrop.ApplyBackdrop(this, backdrop);
             if (!applied)
