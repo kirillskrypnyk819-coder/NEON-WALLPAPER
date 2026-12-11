@@ -24,7 +24,7 @@
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <TextBlock Text="WINDOWS DESKTOP EXPERIENCE" FontSize="9" Foreground="#8993B1"/>
-                    <TextBlock Text="Native edition · Preview" FontSize="11" Foreground="#AAB2CC" Margin="0,5,0,0"/>
+                    <TextBlock Text="Windows 11 Fluent edition" FontSize="11" Foreground="#AAB2CC" Margin="0,5,0,0"/>
                 </StackPanel>
             </DockPanel>
         </Border>
