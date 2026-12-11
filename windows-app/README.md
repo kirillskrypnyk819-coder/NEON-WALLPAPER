@@ -18,7 +18,7 @@ Native Windows desktop application built with C# / WPF, WPF UI Fluent controls a
 
 ## Windows 11 visual materials
 
-The app requests its backdrop from the Windows Desktop Window Manager (DWM):
+The app requests its backdrop from the Windows Desktop Window Manager (DWM). The main FluentWindow explicitly enables `ExtendsContentIntoTitleBar`, which WPF UI requires before it will apply a system backdrop. The app checks whether the selected backdrop is supported and checks the result of the DWM call instead of silently reporting success.
 
 - **Acrylic** is selected by default through WPF UI's FluentWindow backdrop manager. It is the translucent, frosted-glass material.
 - The window uses Fluent-styled WPF controls, rounded Windows-style window chrome and the system light/dark theme.
@@ -27,7 +27,7 @@ The app requests its backdrop from the Windows Desktop Window Manager (DWM):
 
 The distinction matters: Mica is not transparent glass. Microsoft documents Mica as opaque and Acrylic as semi-transparent. The app's semi-transparent panels allow the window backdrop to show through. In this WPF edition, Acrylic is applied at the window level; individual cards reveal that material through translucent fills rather than each card owning a separate independent blur surface.
 
-The whole-window opacity slider is separate from the DWM material. Keep it at 100% for crisp text and controls while Acrylic provides the glass effect. DWM system backdrops require supported Windows 11 builds (22621 or later); Windows may disable materials in some power-saving or remote-session conditions.
+The whole-window opacity slider is separate from the DWM material. Keep it at 100% for crisp text and controls while Acrylic provides the glass effect. DWM system backdrops require Windows 11 build 22621 or later. Also enable Windows Settings → Personalization → Colors → Transparency effects. Windows may disable materials in Remote Desktop sessions or when the compositor/GPU cannot provide them.
 
 ## Live wallpaper implementation notes
 
