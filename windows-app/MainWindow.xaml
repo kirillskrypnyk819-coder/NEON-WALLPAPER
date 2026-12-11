@@ -4,6 +4,7 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="NEON-WALLPAPER" Width="1180" Height="760" MinWidth="940" MinHeight="620"
         WindowStartupLocation="CenterScreen" Background="Transparent"
+        ExtendsContentIntoTitleBar="True"
         Loaded="Window_Loaded" Closing="Window_Closing">
     <Grid Background="Transparent">
         <Grid.ColumnDefinitions>
@@ -11,16 +12,16 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Background="#B8141828" BorderBrush="#35FFFFFF" BorderThickness="0,0,1,0">
+        <Border Grid.Column="0" Background="#70141828" BorderBrush="#35FFFFFF" BorderThickness="0,0,1,0">
             <DockPanel Margin="20,24">
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="✦  NEON" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF"/>
                     <TextBlock Text="W A L L P A P E R" FontSize="9" Foreground="#A8A1E8" Margin="4,2,0,0"/>
                     <Border Height="1" Background="#35FFFFFF" Margin="0,28,0,20"/>
                     <Button x:Name="LibraryNav" Content="▦   Медиатека" HorizontalContentAlignment="Left"
-                            Background="#A0554A85" Click="LibraryNav_Click" Margin="0,0,0,8"/>
+                            Background="#88554A85" Click="LibraryNav_Click" Margin="0,0,0,8"/>
                     <Button x:Name="SettingsNav" Content="⚙   Персонализация" HorizontalContentAlignment="Left"
-                            Background="#4622283A" Click="SettingsNav_Click"/>
+                            Background="#3822283A" Click="SettingsNav_Click"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <TextBlock Text="WINDOWS DESKTOP EXPERIENCE" FontSize="9" Foreground="#8993B1"/>
@@ -34,7 +35,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid Grid.Row="0" Margin="0,0,0,20" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <StackPanel>
                     <TextBlock Text="PERSONAL DESKTOP EXPERIENCE" FontSize="10" FontWeight="Bold"
                                Foreground="#B0A6FF"/>
@@ -56,7 +57,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <Border Grid.Row="0" Background="#77252B48" BorderBrush="#557D78C9"
+                    <Border Grid.Row="0" Background="#50252B48" BorderBrush="#557D78C9"
                             BorderThickness="1" CornerRadius="16" Padding="22" Margin="0,0,0,18">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -75,7 +76,7 @@
                         <TextBlock Text="МОЯ МЕДИАТЕКА" Foreground="#AAB2CC" FontSize="10" FontWeight="Bold"/>
                         <TextBlock x:Name="CountText" Text="0 элементов" Foreground="#AAB2CC" FontSize="11" HorizontalAlignment="Right"/>
                     </Grid>
-                    <Border Grid.Row="2" Background="#66202538" BorderBrush="#35FFFFFF" BorderThickness="1" CornerRadius="12">
+                    <Border Grid.Row="2" Background="#44202538" BorderBrush="#35FFFFFF" BorderThickness="1" CornerRadius="12">
                         <ListView x:Name="MediaList" Background="Transparent" BorderThickness="0"
                                   Foreground="#F5F6FF" SelectionMode="Extended">
                             <ListView.View>
@@ -107,7 +108,7 @@
                         <TextBlock Text="Персонализация" FontSize="25" FontWeight="SemiBold"/>
                         <TextBlock Text="Настрой внешний вид приложения под свой рабочий стол."
                                    Foreground="#AAB2CC" Margin="0,5,0,18"/>
-                        <Border Background="#77202538" BorderBrush="#44FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,14">
+                        <Border Background="#55202538" BorderBrush="#44FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="Эффекты прозрачности" FontSize="17" FontWeight="SemiBold"/>
                                 <TextBlock Text="Материал фона окна Windows 11" Foreground="#AAB2CC" Margin="0,5,0,12"/>
@@ -123,7 +124,7 @@
                                 </DockPanel>
                                 <Slider x:Name="OpacitySlider" Minimum="85" Maximum="100" Value="100"
                                         TickFrequency="1" IsSnapToTickEnabled="False" ValueChanged="Opacity_Changed"/>
-                                <TextBlock Text="Этот ползунок меняет прозрачность всего окна. Для эффекта матового стекла выбери Acrylic выше."
+                                <TextBlock Text="Acrylic — системное стекло Windows. Включи эффекты прозрачности в Параметры Windows → Персонализация → Цвета. В удалённом рабочем столе Windows может отключать размытие."
                                            Foreground="#AAB2CC" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
