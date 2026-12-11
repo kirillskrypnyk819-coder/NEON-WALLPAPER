@@ -41,3 +41,18 @@ The playlist and preferences are stored in:
 **Prototype 0.1.0 — interface and media-library foundation.**
 
 This version does not yet render media as the actual Windows desktop wallpaper. The Apply, Pause and Stop controls are interface placeholders until the Windows desktop integration and media playback engine are implemented. The current UI does not claim that wallpaper playback is active.
+
+
+## Native Windows 11 edition (C#)
+
+A separate WPF project is available in [`windows-app/`](windows-app/README.md). It adds Windows 11 Mica/Acrylic system backdrops, rounded corners, and an adjustable whole-window opacity slider.
+
+Run it on Windows 11 with the .NET 8 SDK:
+
+```powershell
+cd windows-app
+dotnet restore
+dotnet run
+```
+
+The Python prototype remains available in the repository root. The C# edition is the recommended direction for a Windows-integrated look.
