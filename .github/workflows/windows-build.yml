@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: neon-wallpaper-windows-build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
