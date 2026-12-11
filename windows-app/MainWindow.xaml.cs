@@ -69,7 +69,7 @@ public partial class MainWindow : System.Windows.Window
 
     private void ApplyOpacity()
     {
-        Opacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.35, 1.0);
+        Opacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.0, 1.0);
         OpacityValue.Text = $"{OpacitySlider.Value:0}%";
     }
 
@@ -235,7 +235,7 @@ public partial class MainWindow : System.Windows.Window
                     foreach (var item in data.Media ?? new())
                         if (File.Exists(item.Path)) _media.Add(item);
                     BackdropCombo.SelectedIndex = Math.Clamp(data.Backdrop, 0, 2);
-                    OpacitySlider.Value = Math.Clamp(data.Opacity, 35, 100);
+                    OpacitySlider.Value = Math.Clamp(data.Opacity, 0, 100);
                     ModeCombo.SelectedIndex = Math.Clamp(data.Mode, 0, 2);
                     IntervalBox.Text = Math.Clamp(data.Interval, 5, 3600).ToString();
                     ShuffleCheck.IsChecked = data.Shuffle;
