@@ -31,6 +31,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     public MainWindow()
     {
         InitializeComponent();
+        WindowCornerPreference = Wpf.Ui.Controls.WindowCornerPreference.Round;
         Wpf.Ui.Appearance.ApplicationThemeManager.Apply(
             Wpf.Ui.Appearance.ApplicationTheme.Dark,
             Wpf.Ui.Controls.WindowBackdropType.Acrylic,
