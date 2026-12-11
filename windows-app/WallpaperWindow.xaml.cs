@@ -39,11 +39,21 @@ public partial class WallpaperWindow : System.Windows.Window, IDisposable
         if (_disposed)
             throw new ObjectDisposedException(nameof(WallpaperWindow));
 
+        // Force the native VLC view to load even when the first playlist item is a photo.
+        VideoSurface.Visibility = Visibility.Visible;
         if (!IsVisible)
             Show();
 
         var hwnd = new WindowInteropHelper(this).Handle;
         DesktopWallpaperHost.Attach(hwnd);
+        UpdateLayout();
+
+        if (VideoSurface.IsLoaded)
+        {
+            VideoSurface.MediaPlayer = _player;
+            if (_currentMedia is null)
+                VideoSurface.Visibility = Visibility.Collapsed;
+        }
     }
 
     public void Play(MediaEntry entry, bool mute)
