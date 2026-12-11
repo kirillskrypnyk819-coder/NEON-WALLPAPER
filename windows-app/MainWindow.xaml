@@ -1,0 +1,150 @@
+<Window x:Class="NeonWallpaper.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NEON-WALLPAPER" Width="1180" Height="760" MinWidth="940" MinHeight="620"
+        WindowStartupLocation="CenterScreen" Background="Transparent"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="226"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#B8141828" BorderBrush="#35FFFFFF" BorderThickness="0,0,1,0">
+            <DockPanel Margin="20,24">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="✦  NEON" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF"/>
+                    <TextBlock Text="W A L L P A P E R" FontSize="9" Foreground="#A8A1E8" Margin="4,2,0,0"/>
+                    <Border Height="1" Background="#35FFFFFF" Margin="0,28,0,20"/>
+                    <Button x:Name="LibraryNav" Content="▦   Медиатека" HorizontalContentAlignment="Left"
+                            Background="#554A85" Click="LibraryNav_Click" Margin="0,0,0,8"/>
+                    <Button x:Name="SettingsNav" Content="⚙   Персонализация" HorizontalContentAlignment="Left"
+                            Background="#22283A" Click="SettingsNav_Click"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <TextBlock Text="WINDOWS DESKTOP EXPERIENCE" FontSize="9" Foreground="#8993B1"/>
+                    <TextBlock Text="Native edition · Preview" FontSize="11" Foreground="#AAB2CC" Margin="0,5,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="30,25,30,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="PERSONAL DESKTOP EXPERIENCE" FontSize="10" FontWeight="Bold"
+                               Foreground="#B0A6FF" CharacterSpacing="180"/>
+                    <TextBlock Text="Твоя атмосфера. Твой экран." FontSize="26" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#4430A78B"
+                        BorderBrush="#7765D8B8" BorderThickness="1" CornerRadius="14" Padding="12,7">
+                    <TextBlock x:Name="StatusText" Text="●  ГОТОВО К РАБОТЕ" FontSize="10"
+                               Foreground="#A5F3D2" FontWeight="Bold"/>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <Grid x:Name="LibraryPage">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="#77252B48" BorderBrush="#557D78C9"
+                            BorderThickness="1" CornerRadius="16" Padding="22" Margin="0,0,0,18">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Создай свой плейлист" FontSize="20" FontWeight="SemiBold"/>
+                                <TextBlock Text="Фото, видео и смешанные коллекции для рабочего стола."
+                                           Foreground="#C3C9DF" Margin="0,6,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <Button Content="+  Добавить файлы" Click="AddFiles_Click" Background="#776BEB" Margin="8,0,0,8"/>
+                                <Button Content="Добавить папку" Click="AddFolder_Click" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Grid Grid.Row="1" Margin="0,0,0,10">
+                        <TextBlock Text="МОЯ МЕДИАТЕКА" Foreground="#AAB2CC" FontSize="10" FontWeight="Bold" CharacterSpacing="150"/>
+                        <TextBlock x:Name="CountText" Text="0 элементов" Foreground="#AAB2CC" FontSize="11" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Border Grid.Row="2" Background="#66202538" BorderBrush="#35FFFFFF" BorderThickness="1" CornerRadius="12">
+                        <ListView x:Name="MediaList" Background="Transparent" BorderThickness="0"
+                                  Foreground="#F5F6FF" SelectionMode="Extended">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="ТИП" Width="75" DisplayMemberBinding="{Binding Kind}"/>
+                                    <GridViewColumn Header="НАЗВАНИЕ" Width="300" DisplayMemberBinding="{Binding Name}"/>
+                                    <GridViewColumn Header="РАСПОЛОЖЕНИЕ" Width="430" DisplayMemberBinding="{Binding Path}"/>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </Border>
+                    <DockPanel Grid.Row="3" Margin="0,14,0,0">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <Button Content="Удалить выбранное" Click="RemoveSelected_Click" Margin="0,0,8,0"/>
+                            <Button Content="Очистить список" Click="Clear_Click"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="▶  Применить обои" Click="Apply_Click" Background="#776BEB" Margin="8,0,0,0"/>
+                            <Button Content="Ⅱ  Пауза" Click="Pause_Click" Margin="8,0,0,0"/>
+                            <Button Content="■  Стоп" Click="Stop_Click" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Grid.Row="4" Text="Предпросмотр интерфейса: реальное размещение видео за значками рабочего стола подключается отдельно."
+                               Foreground="#AAB2CC" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                </Grid>
+
+                <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Персонализация" FontSize="25" FontWeight="SemiBold"/>
+                        <TextBlock Text="Настрой внешний вид приложения под свой рабочий стол."
+                                   Foreground="#AAB2CC" Margin="0,5,0,18"/>
+                        <Border Background="#77202538" BorderBrush="#44FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Эффекты прозрачности" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock Text="Материал фона окна Windows 11" Foreground="#AAB2CC" Margin="0,5,0,12"/>
+                                <ComboBox x:Name="BackdropCombo" SelectionChanged="Appearance_Changed" SelectedIndex="0">
+                                    <ComboBoxItem Content="Mica — матовое стекло Windows 11"/>
+                                    <ComboBoxItem Content="Acrylic — более выраженное стекло"/>
+                                    <ComboBoxItem Content="Обычный прозрачный фон"/>
+                                </ComboBox>
+                                <TextBlock Text="Прозрачность окна" Margin="0,20,0,4" FontWeight="SemiBold"/>
+                                <DockPanel>
+                                    <TextBlock Text="Более прозрачное" Foreground="#AAB2CC" FontSize="11"/>
+                                    <TextBlock x:Name="OpacityValue" Text="96%" Foreground="#C7BEFF" FontWeight="Bold" DockPanel.Dock="Right"/>
+                                </DockPanel>
+                                <Slider x:Name="OpacitySlider" Minimum="35" Maximum="100" Value="96"
+                                        TickFrequency="1" IsSnapToTickEnabled="False" ValueChanged="Opacity_Changed"/>
+                                <TextBlock Text="100% — полностью непрозрачное окно. Меньшее значение делает всё окно прозрачнее."
+                                           Foreground="#AAB2CC" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#77202538" BorderBrush="#44FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Обои и плейлист" FontSize="17" FontWeight="SemiBold"/>
+                                <TextBlock Text="Режим воспроизведения" Foreground="#AAB2CC" Margin="0,12,0,5"/>
+                                <ComboBox x:Name="ModeCombo" SelectedIndex="0">
+                                    <ComboBoxItem Content="Смешанный плейлист"/>
+                                    <ComboBoxItem Content="Только фотографии"/>
+                                    <ComboBoxItem Content="Только видео"/>
+                                </ComboBox>
+                                <TextBlock Text="Интервал смены фотографий (секунды)" Foreground="#AAB2CC" Margin="0,14,0,5"/>
+                                <TextBox x:Name="IntervalBox" Text="30" Padding="8" Background="#99202538" Foreground="White" BorderBrush="#665C9B"/>
+                                <CheckBox x:Name="ShuffleCheck" Content="Случайный порядок" Foreground="#E8E9F8" Margin="0,14,0,0"/>
+                                <CheckBox x:Name="MuteCheck" Content="Отключить звук видео" Foreground="#E8E9F8" IsChecked="True" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Button Content="Сохранить настройки" Click="SaveSettings_Click" HorizontalAlignment="Left" Background="#776BEB"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
