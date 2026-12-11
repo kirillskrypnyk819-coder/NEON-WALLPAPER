@@ -12,7 +12,7 @@ Native Windows desktop application built with C# / WPF, WPF UI Fluent controls a
 - Shuffle mode.
 - Video advances to the next playlist item when playback ends.
 - Pause / continue / stop controls.
-- Video mute setting.
+- Live video mute and volume controls (0–100%).
 - Media library and preferences saved in `%APPDATA%\NEON-WALLPAPER\settings.json`.
 - Live wallpaper host window is attached to the Windows desktop layer behind desktop icons.
 
