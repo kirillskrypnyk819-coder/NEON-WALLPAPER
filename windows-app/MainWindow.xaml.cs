@@ -75,28 +75,54 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         try
         {
-            // Clear WPF's opaque window/composition fill so the DWM material is actually visible.
-            _ = Wpf.Ui.Controls.WindowBackdrop.RemoveBackground(this);
-            WindowBackdropType = backdrop;
-            bool applied = Wpf.Ui.Controls.WindowBackdrop.ApplyBackdrop(this, backdrop);
-            _ = Wpf.Ui.Controls.WindowBackdrop.RemoveBackground(this);
-            if (!applied)
+            if (backdrop == Wpf.Ui.Controls.WindowBackdropType.None)
             {
-                StatusText.Text = "●  ЭФФЕКТ НЕДОСТУПЕН В ЭТОЙ ВЕРСИИ WINDOWS";
+                WindowBackdropType = backdrop;
+                StatusText.Text = "●  СИСТЕМНЫЙ МАТЕРИАЛ ВЫКЛЮЧЕН";
                 return;
             }
 
-            StatusText.Text = backdrop switch
+            if (!Wpf.Ui.Controls.WindowBackdrop.IsSupported(backdrop))
             {
-                Wpf.Ui.Controls.WindowBackdropType.Mica => "●  MICA АКТИВЕН",
-                Wpf.Ui.Controls.WindowBackdropType.None => "●  СИСТЕМНЫЙ МАТЕРИАЛ ВЫКЛЮЧЕН",
-                _ => "●  ACRYLIC АКТИВЕН"
-            };
+                WindowBackdropType = Wpf.Ui.Controls.WindowBackdropType.None;
+                StatusText.Text = "●  НУЖНА ПОДДЕРЖКА WINDOWS 11";
+                return;
+            }
+
+            // FluentWindow applies the DWM backdrop from this property. This requires
+            // ExtendsContentIntoTitleBar=true, set on the XAML root window.
+            WindowBackdropType = backdrop;
+
+            // Verify the actual DWM call instead of reporting success just because
+            // the dependency property accepted the selected value.
+            bool applied = Wpf.Ui.Controls.WindowBackdrop.ApplyBackdrop(this, backdrop);
+            if (!applied)
+            {
+                WindowBackdropType = Wpf.Ui.Controls.WindowBackdropType.None;
+                StatusText.Text = "●  WINDOWS НЕ ПРИНЯЛА ЭФФЕКТ";
+                return;
+            }
+
+            _ = Wpf.Ui.Controls.WindowBackdrop.RemoveTitlebarBackground(this);
+            StatusText.Text = backdrop == Wpf.Ui.Controls.WindowBackdropType.Mica
+                ? "●  MICA АКТИВЕН"
+                : "●  ACRYLIC АКТИВЕН";
         }
         catch (Exception ex)
         {
+            WindowBackdropType = Wpf.Ui.Controls.WindowBackdropType.None;
             StatusText.Text = "●  НЕ УДАЛОСЬ ПРИМЕНИТЬ МАТЕРИАЛ";
             System.Diagnostics.Debug.WriteLine($"Backdrop error: {ex}");
+        }
+    }
+
+    private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == System.Windows.Input.MouseButton.Left &&
+            e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            try { DragMove(); }
+            catch (InvalidOperationException) { }
         }
     }
 
