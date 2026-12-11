@@ -36,16 +36,27 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <Grid Grid.Row="0" Margin="0,0,0,20" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-                <StackPanel>
+                <StackPanel MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                     <TextBlock Text="PERSONAL DESKTOP EXPERIENCE" FontSize="10" FontWeight="Bold"
                                Foreground="#B0A6FF"/>
                     <TextBlock Text="Твоя атмосфера. Твой экран." FontSize="26" FontWeight="SemiBold" Margin="0,5,0,0"/>
                 </StackPanel>
-                <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#4430A78B"
-                        BorderBrush="#7765D8B8" BorderThickness="1" CornerRadius="14" Padding="12,7">
-                    <TextBlock x:Name="StatusText" Text="●  ГОТОВО К РАБОТЕ" FontSize="10"
-                               Foreground="#A5F3D2" FontWeight="Bold"/>
-                </Border>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Border Background="#4430A78B" BorderBrush="#7765D8B8" BorderThickness="1"
+                            CornerRadius="14" Padding="12,7" Margin="0,0,10,0">
+                        <TextBlock x:Name="StatusText" Text="●  ГОТОВО К РАБОТЕ" FontSize="10"
+                                   Foreground="#A5F3D2" FontWeight="Bold"/>
+                    </Border>
+                    <Button Content="—" Width="34" Height="30" Padding="0" Margin="2,0"
+                            Background="#30252B48" BorderThickness="0" Foreground="#E8E9F8"
+                            ToolTip="Свернуть" Click="Minimize_Click"/>
+                    <Button Content="□" Width="34" Height="30" Padding="0" Margin="2,0"
+                            Background="#30252B48" BorderThickness="0" Foreground="#E8E9F8"
+                            ToolTip="Развернуть" Click="Maximize_Click"/>
+                    <Button Content="×" Width="34" Height="30" Padding="0" Margin="2,0"
+                            Background="#503D2028" BorderThickness="0" Foreground="#F6D6E0"
+                            ToolTip="Закрыть" Click="CloseWindow_Click"/>
+                </StackPanel>
             </Grid>
 
             <Grid Grid.Row="1">
