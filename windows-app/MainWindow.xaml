@@ -35,7 +35,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0" Margin="0,0,0,20" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid Grid.Row="0" Margin="0,0,0,20">
                 <StackPanel MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                     <TextBlock Text="PERSONAL DESKTOP EXPERIENCE" FontSize="10" FontWeight="Bold"
                                Foreground="#B0A6FF"/>
