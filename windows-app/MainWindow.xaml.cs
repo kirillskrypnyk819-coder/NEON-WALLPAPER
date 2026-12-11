@@ -1,25 +1,15 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
 using System.Windows.Threading;
 
 namespace NeonWallpaper;
 
-public partial class MainWindow : System.Windows.Window
+public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
-    private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
-    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
-    private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
-    private const int DWMWCP_ROUND = 2;
-    private const int DWMSBT_NONE = 1;
-    private const int DWMSBT_MAINWINDOW = 2;       // Mica: opaque, wallpaper-tinted material.
-    private const int DWMSBT_TRANSIENTWINDOW = 3;   // Desktop Acrylic: translucent glass material.
-
     private readonly ObservableCollection<MediaEntry> _media = new();
     private readonly string _settingsPath = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -41,6 +31,7 @@ public partial class MainWindow : System.Windows.Window
     public MainWindow()
     {
         InitializeComponent();
+        Wpf.Ui.Appearance.ApplicationThemeManager.ApplySystemTheme();
         MediaList.ItemsSource = _media;
 
         _slideTimer.Tick += (_, _) => AdvancePlaylist();
@@ -71,45 +62,34 @@ public partial class MainWindow : System.Windows.Window
 
     private void ApplyBackdrop()
     {
+        var backdrop = BackdropCombo.SelectedIndex switch
+        {
+            1 => Wpf.Ui.Controls.WindowBackdropType.Mica,
+            2 => Wpf.Ui.Controls.WindowBackdropType.None,
+            _ => Wpf.Ui.Controls.WindowBackdropType.Acrylic
+        };
+
         try
         {
-            var handle = new WindowInteropHelper(this).Handle;
-            if (handle == IntPtr.Zero)
-                return;
-
-            int dark = 1;
-            int corners = DWMWCP_ROUND;
-            int backdrop = BackdropCombo.SelectedIndex switch
+            WindowBackdropType = backdrop;
+            bool applied = Wpf.Ui.Controls.WindowBackdrop.ApplyBackdrop(this, backdrop);
+            if (!applied)
             {
-                1 => DWMSBT_MAINWINDOW,
-                2 => DWMSBT_NONE,
-                _ => DWMSBT_TRANSIENTWINDOW
-            };
-
-            _ = DwmSetWindowAttribute(handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
-            _ = DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref corners, sizeof(int));
-
-            int result = DwmSetWindowAttribute(handle, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int));
-            if (result < 0)
-            {
-                StatusText.Text = "●  СИСТЕМНОЕ СТЕКЛО НЕДОСТУПНО";
+                StatusText.Text = "●  ЭФФЕКТ НЕДОСТУПЕН В ЭТОЙ ВЕРСИИ WINDOWS";
                 return;
             }
 
-            StatusText.Text = BackdropCombo.SelectedIndex switch
+            StatusText.Text = backdrop switch
             {
-                1 => "●  MICA АКТИВЕН",
-                2 => "●  СИСТЕМНЫЙ МАТЕРИАЛ ВЫКЛЮЧЕН",
+                Wpf.Ui.Controls.WindowBackdropType.Mica => "●  MICA АКТИВЕН",
+                Wpf.Ui.Controls.WindowBackdropType.None => "●  СИСТЕМНЫЙ МАТЕРИАЛ ВЫКЛЮЧЕН",
                 _ => "●  ACRYLIC АКТИВЕН"
             };
         }
-        catch (DllNotFoundException)
+        catch (Exception ex)
         {
-            StatusText.Text = "●  DWM НЕ НАЙДЕН";
-        }
-        catch (EntryPointNotFoundException)
-        {
-            StatusText.Text = "●  ЭФФЕКТ НЕ ПОДДЕРЖИВАЕТСЯ WINDOWS";
+            StatusText.Text = "●  НЕ УДАЛОСЬ ПРИМЕНИТЬ МАТЕРИАЛ";
+            System.Diagnostics.Debug.WriteLine($"Backdrop error: {ex}");
         }
     }
 
@@ -455,8 +435,6 @@ public partial class MainWindow : System.Windows.Window
         }
     }
 
-    [DllImport("dwmapi.dll", PreserveSig = true)]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int valueSize);
 }
 
 public sealed class MediaEntry
