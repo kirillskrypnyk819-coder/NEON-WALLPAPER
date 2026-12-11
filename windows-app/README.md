@@ -1,6 +1,6 @@
 # NEON-WALLPAPER — Windows desktop edition
 
-Native Windows desktop application built with C# / WPF for Windows 11.
+Native Windows desktop application built with C# / WPF, WPF UI Fluent controls and Windows DWM materials.
 
 ## What is implemented
 
@@ -20,11 +20,12 @@ Native Windows desktop application built with C# / WPF for Windows 11.
 
 The app requests its backdrop from the Windows Desktop Window Manager (DWM):
 
-- **Acrylic** is selected by default. It is the translucent, frosted-glass material.
+- **Acrylic** is selected by default through WPF UI's FluentWindow backdrop manager. It is the translucent, frosted-glass material.
+- The window uses Fluent-styled WPF controls, rounded Windows-style window chrome and the system light/dark theme.
 - **Mica** is an opaque material that samples the desktop wallpaper and applies the Windows theme tint.
 - **No system material** disables the DWM backdrop.
 
-The distinction matters: Mica is not transparent glass. Microsoft documents Mica as opaque and Acrylic as semi-transparent. The app's semi-transparent panels allow the window backdrop to show through.
+The distinction matters: Mica is not transparent glass. Microsoft documents Mica as opaque and Acrylic as semi-transparent. The app's semi-transparent panels allow the window backdrop to show through. In this WPF edition, Acrylic is applied at the window level; individual cards reveal that material through translucent fills rather than each card owning a separate independent blur surface.
 
 The whole-window opacity slider is separate from the DWM material. Keep it at 100% for crisp text and controls while Acrylic provides the glass effect. DWM system backdrops require supported Windows 11 builds (22621 or later); Windows may disable materials in some power-saving or remote-session conditions.
 
