@@ -78,6 +78,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             _ = Wpf.Ui.Controls.WindowBackdrop.RemoveBackground(this);
             WindowBackdropType = backdrop;
             bool applied = Wpf.Ui.Controls.WindowBackdrop.ApplyBackdrop(this, backdrop);
+            _ = Wpf.Ui.Controls.WindowBackdrop.RemoveBackground(this);
             if (!applied)
             {
                 StatusText.Text = "●  ЭФФЕКТ НЕДОСТУПЕН В ЭТОЙ ВЕРСИИ WINDOWS";
