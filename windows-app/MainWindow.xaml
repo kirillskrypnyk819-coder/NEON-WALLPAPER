@@ -18,9 +18,9 @@
                     <TextBlock Text="W A L L P A P E R" FontSize="9" Foreground="#A8A1E8" Margin="4,2,0,0"/>
                     <Border Height="1" Background="#35FFFFFF" Margin="0,28,0,20"/>
                     <Button x:Name="LibraryNav" Content="▦   Медиатека" HorizontalContentAlignment="Left"
-                            Background="#554A85" Click="LibraryNav_Click" Margin="0,0,0,8"/>
+                            Background="#A0554A85" Click="LibraryNav_Click" Margin="0,0,0,8"/>
                     <Button x:Name="SettingsNav" Content="⚙   Персонализация" HorizontalContentAlignment="Left"
-                            Background="#22283A" Click="SettingsNav_Click"/>
+                            Background="#4622283A" Click="SettingsNav_Click"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <TextBlock Text="WINDOWS DESKTOP EXPERIENCE" FontSize="9" Foreground="#8993B1"/>
