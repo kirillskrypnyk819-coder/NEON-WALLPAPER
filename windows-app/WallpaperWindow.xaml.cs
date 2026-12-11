@@ -19,6 +19,12 @@ public partial class WallpaperWindow : System.Windows.Window, IDisposable
     {
         InitializeComponent();
 
+        // Give WPF a real desktop-sized surface before the HWND is attached to Explorer.
+        Width = Math.Max(1, SystemParameters.VirtualScreenWidth);
+        Height = Math.Max(1, SystemParameters.VirtualScreenHeight);
+        Left = SystemParameters.VirtualScreenLeft;
+        Top = SystemParameters.VirtualScreenTop;
+
         Core.Initialize();
         _libVlc = new LibVLC("--no-video-title-show");
         _player = new MediaPlayer(_libVlc);
