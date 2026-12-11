@@ -23,7 +23,7 @@ function Assert-Contains {
 
 Assert-Contains "MainWindow.xaml" 'ExtendsContentIntoTitleBar="True"' "FluentWindow backdrop prerequisite is enabled"
 Assert-Contains "MainWindow.xaml" 'Background="Transparent"' "Window root allows the DWM material to show through"
-Assert-Contains "MainWindow.xaml" '#[0-9A-Fa-f]{8}202538' "Main panels use alpha transparency"
+Assert-Contains "MainWindow.xaml" '#[0-9A-Fa-f]{2}202538' "Main panels use alpha transparency"
 Assert-Contains "MainWindow.xaml.cs" 'WindowBackdrop\.IsSupported' "Backdrop support is checked"
 Assert-Contains "MainWindow.xaml.cs" 'WindowBackdrop\.ApplyBackdrop' "DWM backdrop is applied and verified"
 Assert-Contains "MainWindow.xaml.cs" 'TitleBar_MouseLeftButtonDown' "Custom title bar drag behavior is wired"
