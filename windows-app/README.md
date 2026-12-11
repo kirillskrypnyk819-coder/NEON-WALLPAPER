@@ -1,45 +1,71 @@
-# NEON-WALLPAPER — Windows native edition
+# NEON-WALLPAPER — Windows desktop edition
 
-This is the native C# / WPF edition alongside the Python prototype in the repository root.
+Native Windows desktop application built with C# / WPF for Windows 11.
 
-## Visual features
+## What is implemented
 
-- Windows 11 system backdrop integration through DWM: Mica and Acrylic.
-- Rounded native window corners and dark title-bar preference.
-- Adjustable whole-window opacity (35–100%).
-- Settings persist in `%APPDATA%\NEON-WALLPAPER\settings.json`.
-- Neon-accented library and personalization pages.
-- Media import from files or folders.
+- Media library: import photos and videos from files or folders.
+- Supported image extensions: PNG, JPG/JPEG, BMP, WEBP, GIF.
+- Video playback through LibVLC (MP4, MKV, MOV, WEBM, AVI, WMV, M4V and other formats/codecs supported by VLC).
+- Mixed playlists, photo-only playlists and video-only playlists.
+- Photo slideshow interval (5–3600 seconds).
+- Shuffle mode.
+- Video advances to the next playlist item when playback ends.
+- Pause / continue / stop controls.
+- Video mute setting.
+- Media library and preferences saved in `%APPDATA%\NEON-WALLPAPER\settings.json`.
+- Live wallpaper host window is attached to the Windows desktop layer behind desktop icons.
+
+## Windows 11 visual materials
+
+The app requests its backdrop from the Windows Desktop Window Manager (DWM):
+
+- **Acrylic** is selected by default. It is the translucent, frosted-glass material.
+- **Mica** is an opaque material that samples the desktop wallpaper and applies the Windows theme tint.
+- **No system material** disables the DWM backdrop.
+
+The distinction matters: Mica is not transparent glass. Microsoft documents Mica as opaque and Acrylic as semi-transparent. The app's semi-transparent panels allow the window backdrop to show through.
+
+The whole-window opacity slider is separate from the DWM material. Keep it at 100% for crisp text and controls while Acrylic provides the glass effect. DWM system backdrops require supported Windows 11 builds (22621 or later); Windows may disable materials in some power-saving or remote-session conditions.
+
+## Live wallpaper implementation notes
+
+The wallpaper window uses the Explorer desktop shell's WorkerW/Progman hosting technique to sit behind desktop icons. The WorkerW creation message is undocumented Windows shell behavior. A Progman fallback is included for newer Windows 11 desktop compositions, but shell updates can change this behavior.
+
+The wallpaper surface spans the Windows virtual desktop as one canvas. On a multi-monitor setup, the same video/image canvas spans the combined monitor area; per-monitor playlists and independent playback are not implemented yet.
 
 ## Requirements
 
-- Windows 11 recommended (Mica/Acrylic system backdrop attributes require supported Windows 11 builds).
-- .NET 8 SDK.
+- Windows 11 recommended.
+- .NET 8 SDK (x64 build).
+- Internet access for the first NuGet restore.
 
 ## Build and run
 
-Open PowerShell in the `windows-app` folder:
+Open this folder and run `build.bat`.
+
+Or use PowerShell:
 
 ```powershell
-dotnet restore
-dotnet run
+dotnet restore .\NEON-WALLPAPER.csproj
+dotnet build .\NEON-WALLPAPER.csproj -c Release
+dotnet run --project .\NEON-WALLPAPER.csproj
 ```
 
-Or publish a self-contained Windows x64 build:
+Publish a self-contained Windows x64 folder:
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained true
+dotnet publish .\NEON-WALLPAPER.csproj -c Release -r win-x64 --self-contained true
 ```
 
-## Transparency settings
+Output folder:
 
-- **Mica** uses the Windows 11 desktop-aware matte material.
-- **Acrylic** requests the more glass-like transient system backdrop.
-- **Transparent background** disables the DWM system backdrop.
-- The opacity slider changes the opacity of the entire application window from 0% (fully invisible) to 100%. At 0%, the window cannot be seen until you switch back to it through the taskbar or Alt+Tab.
+`bin\Release\net8.0-windows\win-x64\publish\`
 
-Windows controls the actual appearance of system materials. Acrylic/Mica may fall back on unsupported Windows versions, power-saving modes, or remote desktop sessions.
+LibVLCSharp.WPF and the Windows LibVLC native runtime are restored from NuGet and copied into the build/publish output.
 
-## Current development status
+## Verification
 
-This is a native Windows UI and media-library foundation. The Apply/Pause/Stop buttons are not yet connected to a live wallpaper renderer. Actual video playback behind desktop icons, playlist scheduling, and media audio control remain future implementation work.
+A Windows GitHub Actions build is configured in `.github/workflows/windows-build.yml`. It restores packages, builds Release, publishes the self-contained x64 folder and uploads it as an artifact.
+
+A successful CI build verifies compilation and packaging. Actual playback, DWM materials and desktop-shell placement must still be smoke-tested on the target Windows 11 PC because they depend on the local Windows build, graphics driver, codecs and Explorer desktop composition.
