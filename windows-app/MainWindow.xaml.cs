@@ -117,9 +117,9 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         LibraryPage.Visibility = Visibility.Visible;
         SettingsPage.Visibility = Visibility.Collapsed;
         LibraryNav.Background = new System.Windows.Media.SolidColorBrush(
-            System.Windows.Media.Color.FromRgb(85, 74, 133));
+            System.Windows.Media.Color.FromArgb(160, 85, 74, 133));
         SettingsNav.Background = new System.Windows.Media.SolidColorBrush(
-            System.Windows.Media.Color.FromRgb(34, 40, 58));
+            System.Windows.Media.Color.FromArgb(70, 34, 40, 58));
     }
 
     private void SettingsNav_Click(object sender, RoutedEventArgs e)
