@@ -30,6 +30,9 @@ jobs:
       - name: Restore
         run: dotnet restore windows-app/NEON-WALLPAPER.csproj
 
+      - name: Verify project wiring
+        run: pwsh -NoProfile -File windows-app/verify-project.ps1
+
       - name: Build Release
         run: dotnet build windows-app/NEON-WALLPAPER.csproj -c Release --no-restore
 
