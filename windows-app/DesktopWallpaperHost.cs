@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace NeonWallpaper;
 
@@ -11,7 +12,7 @@ namespace NeonWallpaper;
 internal static class DesktopWallpaperHost
 {
     private const uint WorkerWMessage = 0x052C;
-    private const uint SendMessageTimeoutFlags = 0x0002; // SMTO_NORMAL
+    private const uint SendMessageTimeoutFlags = 0x0002; // SMTO_ABORTIFHUNG
     private const int GwlStyle = -16;
     private const int GwlExStyle = -20;
 
@@ -44,7 +45,19 @@ internal static class DesktopWallpaperHost
         _ = SendMessageTimeout(progman, WorkerWMessage, new IntPtr(0xD), new IntPtr(1),
             SendMessageTimeoutFlags, 1000, out _);
 
-        var worker = FindWallpaperWorker(out var shellView);
+        IntPtr worker = IntPtr.Zero;
+        IntPtr shellView = IntPtr.Zero;
+
+        // Explorer can create the WorkerW asynchronously after receiving the shell message.
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            worker = FindWallpaperWorker(out shellView);
+            if (worker != IntPtr.Zero)
+                break;
+
+            Thread.Sleep(100);
+        }
+
         var usingProgmanFallback = worker == IntPtr.Zero;
         if (usingProgmanFallback)
             worker = progman;
@@ -57,7 +70,12 @@ internal static class DesktopWallpaperHost
         exStyle = (exStyle | WsExToolWindow | WsExNoActivate) & ~WsExAppWindow;
         _ = SetWindowLongPtr(wallpaperHwnd, GwlExStyle, new IntPtr(exStyle));
 
+        Marshal.SetLastPInvokeError(0);
         _ = SetParent(wallpaperHwnd, worker);
+        int parentError = Marshal.GetLastWin32Error();
+        if (parentError != 0)
+            throw new Win32Exception(parentError, "Не удалось связать окно обоев с рабочим столом Windows.");
+
         var width = Math.Max(1, GetSystemMetrics(SmCxVirtualScreen));
         var height = Math.Max(1, GetSystemMetrics(SmCyVirtualScreen));
 
